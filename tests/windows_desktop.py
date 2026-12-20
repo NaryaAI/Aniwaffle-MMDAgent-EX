@@ -12,6 +12,11 @@ import host
 
 def check(release, mesa):
     stage = host.stage
+    environment = host._environment
+
+    def software_environment(root):
+        # On a headless runner Mesa must not try to create a D3D device.
+        return dict(environment(root), GALLIUM_DRIVER="llvmpipe", LP_NUM_THREADS="2")
 
     def with_renderer(*args, **kwargs):
         binary, settings = stage(*args, **kwargs)
@@ -20,7 +25,10 @@ def check(release, mesa):
             shutil.copy2(mesa / name, binary.parent / name)
         return binary, settings
 
-    with patch.object(host, "stage", with_renderer):
+    with (
+        patch.object(host, "stage", with_renderer),
+        patch.object(host, "_environment", software_environment),
+    ):
         demo.main(["--host", release, "--sample", "--check"])
 
 

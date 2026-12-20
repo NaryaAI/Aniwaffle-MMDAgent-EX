@@ -142,6 +142,13 @@ def parse_args(argv):
 
 def main(argv=None):
     args = parse_args(argv)
+    if host.windows_audio_missing():
+        message = (
+            "No Windows audio output. Select a playback device or enable Remote Audio and restart."
+        )
+        if not args.check:
+            raise RuntimeError(message)
+        print(f"WARNING: {message}", file=sys.stderr)
     if args.gui:
         try:
             from window import run

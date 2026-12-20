@@ -22,6 +22,9 @@ class CliTests(unittest.TestCase):
         self.addCleanup(stack.close)
         self.root = Path(stack.enter_context(tempfile.TemporaryDirectory()))
         self.output = stack.enter_context(redirect_stdout(io.StringIO()))
+        self.no_device = stack.enter_context(
+            patch("host.windows_audio_missing", return_value=False)
+        )
         self.key = stack.enter_context(patch("waffle.read_key", return_value="dummy-key"))
         self.speech = stack.enter_context(patch("waffle.synthesize", return_value=self.pcm))
         self.popen = stack.enter_context(patch("host.subprocess.Popen"))
@@ -73,6 +76,14 @@ class CliTests(unittest.TestCase):
             self.assertTrue(0 < size <= 1024)
             audio.extend(stream.read(size))
         self.assertEqual(audio, self.pcm + bytes(512 - len(self.pcm) % 512 + 128))
+
+    def test_no_output_device_stops_before_requesting_an_api_key(self):
+        self.no_device.return_value = True
+        with self.assertRaisesRegex(RuntimeError, "No Windows audio output"):
+            demo.main(["--sample", "--online"])
+        self.popen.assert_not_called()
+        self.key.assert_not_called()
+        self.speech.assert_not_called()
 
     def test_check_sample_handshake_and_cleanup(self):
         windows = sys.platform == "win32"

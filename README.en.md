@@ -81,7 +81,7 @@ LIP_O お
 | --- | --- |
 | Host exits or connection times out | Start the original build on its own. Check the complete release, runtime libraries and graphics driver. If temporary executables are blocked, use your own scene. |
 | Missing Tk or no input window | Check `python3 -m tkinter` or use the terminal without `--gui`. The API key prompt appears in the terminal before the input window. |
-| No sound or mouth motion | Select the default output device before launch. Test a short speech WAV. Check the morph names, model alias and `AppData/Julius`. |
+| No sound or mouth motion | Select the default output device before launch. On Windows Remote Desktop, enable audio redirection when connecting. Test a short speech WAV. Check the morph names, model alias and `AppData/Julius`. |
 | HTTP error | Check the key, access to the model, available balance and network. Never share the key. |
 
 Run `python3 -B -m unittest discover -s tests` (Windows `py -3 -B -m unittest discover -s tests`). Tests use local sockets and mocked API responses. CI also stages the checksum-verified Windows x64 distribution. Verify actual sound and lip movement on a desktop with the WAV test above.

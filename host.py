@@ -48,7 +48,20 @@ def choose(path, prompt):
 
 
 def _runtime_files(executable):
-    return _WINDOWS_FILES if executable.suffix.lower() == ".exe" else ("Plugins/Plugin_Remote.so",)
+    if executable.suffix.lower() != ".exe":
+        return ("Plugins/Plugin_Remote.so",)
+    # Some trusted Windows installations use the app-local VC++ runtime.
+    runtime = ("msvcp140.dll", "vcomp140.dll", "vcruntime140.dll", "vcruntime140_1.dll")
+    return _WINDOWS_FILES + tuple(name for name in runtime if (executable.parent / name).is_file())
+
+
+def windows_audio_missing():
+    """A Windows service session may connect successfully with no playback device."""
+    if sys.platform != "win32":
+        return False
+    import ctypes
+
+    return ctypes.windll.winmm.waveOutGetNumDevs() == 0
 
 
 def check_inputs(host, character):

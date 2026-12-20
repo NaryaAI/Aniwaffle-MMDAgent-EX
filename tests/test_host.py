@@ -94,6 +94,21 @@ class HostTests(unittest.TestCase):
         self.assertIn("window_size=540,540", binary.with_suffix(".mdf").read_text(encoding="utf-8"))
 
     @patch("host.sys.platform", "win32")
+    def test_app_local_runtime_only_copies_known_dependencies(self):
+        exe = self.install(windows=True)
+        for name in (
+            "msvcp140.dll",
+            "vcomp140.dll",
+            "vcruntime140.dll",
+            "vcruntime140_1.dll",
+            "extra.dll",
+        ):
+            (exe.parent / name).write_bytes(b"test")
+        binary, _ = host.stage(self.root / "Session", exe, self.model, 43123)
+        self.assertEqual((binary.parent / "vcomp140.dll").read_bytes(), b"test")
+        self.assertFalse((binary.parent / "extra.dll").exists())
+
+    @patch("host.sys.platform", "win32")
     def test_windows_incomplete_release_reports_missing_file(self):
         self.install(windows=True)
         for name in (
