@@ -6,6 +6,8 @@
 
 初回は `--sample` を使うと、[meter.py](meter.py) が小さなロボット Meter の 3D モデルと口のモーフを一時フォルダに作ります。モデルを別途用意する必要はありません。Python 3.10 以降の標準ライブラリだけで動きます。入力ウィンドウを使う場合は Tk も必要です。
 
+**API キーと MMDAgent-EX がある場合** 次の手順で `--online` を使います。MMDAgent-EX で確認したセリフをその場で合成するため、音声ファイルの準備は不要です。[Windows](#windows-x64-で最初の一言を再生する) · [macOS と Linux](#macos-と-linux) · [各環境のテスト結果と手順（英語）](docs/live-test.md)
+
 ## Windows x64 で最初の一言を再生する
 
 1. [Python 3](https://www.python.org/downloads/windows/) をインストールします。インストール時にランチャーと Tcl/Tk を含めてください。
@@ -28,6 +30,8 @@ py -3 -IB demo.py --host "$Mmd" --sample --online --gui
 
 最初のコマンドはキー不要です。モデルを読み込み、`AVATAR|START` を受け取ると `OK` と表示して終了します。音は出ません。2 番目のコマンドで上の手順 5 に進みます。
 
+端末で入力する場合は、2 番目のコマンドから `--gui` を外します。API キーを入力後、1 回目はセリフを入力してロボットの画面で **キャンセル**、2 回目は別のセリフを入力して **Waffle で読み上げる** を選びます。2 回目だけが再生され、その後に終了します。
+
 ## macOS と Linux
 
 `demo.py` のあるフォルダで作業します。[MMDAgent-EX v2.1](https://github.com/mmdagent-ex/MMDAgent-EX/releases/tag/v2.1) のビルドがある場合は「ビルド後の起動」に進みます。デスクトップ環境、OpenGL、既定の音声出力が必要です。
@@ -41,6 +45,8 @@ brew install cmake poco glew libjpeg re2 portaudio minizip libsndfile libsampler
 sh scripts/build-macos.sh "$HOME/MMDAgent-EX-2.1"
 ```
 
+入力ウィンドウを使う場合は `python3 -m tkinter` でテスト画面を開き、確認後に閉じてください。Homebrew の Python で Tk が見つからない場合は、Python と同じバージョンの Tk を追加します。例として Python 3.14 なら [`brew install python-tk@3.14`](https://formulae.brew.sh/formula/python-tk@3.14) です。端末からの入力なら Tk は不要です。
+
 ### Ubuntu でのビルド
 
 Git と Python 3.10 以降が必要です。[公式手順](https://mmdagent-ex.dev/docs/build/) の依存パッケージを確認してインストールし、本体と Plugin_Remote をビルドします。GUI には `python3-tk` も必要です。
@@ -51,7 +57,7 @@ git clone --depth 1 --branch v2.1 https://github.com/mmdagent-ex/MMDAgent-EX.git
   cd "$HOME/MMDAgent-EX-2.1"
   cat requirements-linux.txt
   sudo apt-get update
-  xargs -a requirements-linux.txt sudo apt-get install
+  xargs -a requirements-linux.txt sudo apt-get install python3-tk libasound2-plugins
   cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
   cmake --build build --parallel 3 --target MMDAgent-EX Plugin_Remote
 )
@@ -67,7 +73,7 @@ python3 -IB demo.py --host "$MMD" --sample --check
 python3 -IB demo.py --host "$MMD" --sample --online --gui
 ```
 
-最初のコマンドで接続を確認します。2 番目のコマンドで上の手順 5 から進めます。macOS では `sh Start.command` から起動して `Release` を指定する方法もあります。Tk がない場合は `--gui` を外してください。
+最初のコマンドで接続を確認します。2 番目のコマンドでは端末に API キーを貼り付けて Enter を押し、入力画面に短いセリフを入力します。**MMDAgent-EX に送る** を押し、ロボットの画面で **Waffle で読み上げる** を選んでください。macOS では `sh Start.command` から起動して `Release` を指定する方法もあります。Tk がない場合は `--gui` を外してください。
 
 ## 起動オプション
 
@@ -106,6 +112,6 @@ LIP_O お
 
 `--online` のときだけキーを使います。非表示入力の代わりに非公開の環境変数 `ANIWAFFLE_API_KEY` も使えます。セリフは確認前にローカルの本体へ届き、ログに残ることがあります。認証のないローカル TCP を使うため、信頼できる専用環境で実行してください。確認すると `https://aniwaffle.com/v1/audio/speech` へ 1 回だけ送ります。モデルは `waffle:0.1-preview`、声は `builtin_voice_051`。自動再試行はありません。口の動きは音声からの推定で、最後の再生完了を返すイベントはありません。
 
-`python3 -B -m unittest discover -s tests` でキー不要のテストを実行できます。CI は Python 側の動作と Windows 配布物の構成を検査します。実際の確認画面はデスクトップで `python3 -IB tests/check_desktop.py --host "$MMD"` を使うと、キーなしでキャンセルと決定をテストできます。音声は送信しません。再生と口の動きは `--wav` で確認します。
+`python3 -B -m unittest discover -s tests` でキー不要のテストを実行できます。CI は Python 側の動作と Windows 配布物の構成を検査します。実際の確認画面はデスクトップで `python3 -IB tests/check_desktop.py --host "$MMD"` を使うと、キーなしでキャンセルと決定をテストできます。音声は送信しません。実際の音声合成から再生、口の動きまで確認するときは [オンラインでのテスト手順](docs/live-test.md) に沿って新しいセリフを入力してください。Windows の端末と Linux の入力ウィンドウでオンライン再生と発話後の閉口を確認しました。文中の無音区間でも口が少し動くことがあります。
 
 このコードと Meter は [MIT](LICENSE) です。MMDAgent-EX、依存ライブラリ、外部モデル、Aniwaffle サービスは各提供元の利用条件に従ってください。

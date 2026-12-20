@@ -82,13 +82,14 @@ jobs:
         working-directory: upstream
         run: |
           sudo apt-get update -qq
-          xargs -a requirements-linux.txt sudo apt-get install -y --no-install-recommends xvfb xauth libasound2-plugins
+          xargs -a requirements-linux.txt sudo apt-get install -y --no-install-recommends xvfb xauth libasound2-plugins python3-tk
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
           cmake --build build --parallel 3 --target MMDAgent-EX Plugin_Remote
-      - name: Load Meter and exercise both native prompt choices
+      - name: Exercise native prompts and the Tk input window
         run: |
           pulseaudio --start --exit-idle-time=-1
           pactl load-module module-null-sink sink_name=bridge_test rate=16000 channels=1
           pactl set-default-sink bridge_test
           xvfb-run -a python3 -IB demo.py --host upstream/Release --sample --check
           xvfb-run -a python3 -IB tests/check_desktop.py --host upstream/Release
+          xvfb-run -a python3 -IB tests/check_gui.py --host upstream/Release

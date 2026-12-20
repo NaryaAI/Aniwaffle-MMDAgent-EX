@@ -6,6 +6,8 @@ Type a Japanese line and confirm it inside MMDAgent-EX 2.1. The character speaks
 
 Use Python 3.10 or newer. There are no pip dependencies. The optional Japanese input window needs Tk. You need a desktop with OpenGL and an active default audio output. The sample includes [Meter](meter.py), an original 3D robot generated locally with four mouth morphs.
 
+**Already have a key and MMDAgent-EX?** [Run the live test on Windows, macOS or Linux](docs/live-test.md). Use `--online` to speak a line you type. The bridge requests fresh audio after you confirm in MMDAgent-EX. No local speech file is required.
+
 ## Windows x64
 
 1. Install [Python for Windows](https://www.python.org/downloads/windows/) with the Python launcher and Tcl/Tk, plus the [Visual C++ v14 x64 runtime](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist).
@@ -21,7 +23,7 @@ py -3 -IB demo.py --host "$Mmd" --sample --check
 py -3 -IB demo.py --host "$Mmd" --sample --online --gui
 ```
 
-The first command loads Meter, prints `OK` after the host sends `AVATAR|START`, and exits without a key or playback. The second opens the interactive session.
+The first command loads Meter, prints `OK` after the host sends `AVATAR|START`, and exits without a key or playback. The second opens the interactive session. For terminal input, omit `--gui` from the second command. Type a line at each of the two prompts. Choose **キャンセル** on the first and **Waffle で読み上げる** on the second to try both paths. The two choices are in the robot window.
 
 ## macOS and Linux
 
@@ -36,6 +38,8 @@ brew install cmake poco glew libjpeg re2 portaudio minizip libsndfile libsampler
 sh scripts/build-macos.sh "$HOME/MMDAgent-EX-2.1"
 ```
 
+For the input window, try `python3 -m tkinter`. Close the test window before starting the bridge. If your Homebrew Python lacks Tk, check `python3 --version` and add the matching Tk package. For example, Python 3.14 uses [`brew install python-tk@3.14`](https://formulae.brew.sh/formula/python-tk@3.14). The terminal version works without Tk.
+
 ### Build on Ubuntu
 
 Install Git and Python 3.10 or newer. Review the dependencies from the [upstream build guide](https://mmdagent-ex.dev/docs/build/) before installing them. The optional input window also needs `python3-tk`.
@@ -46,7 +50,7 @@ git clone --depth 1 --branch v2.1 https://github.com/mmdagent-ex/MMDAgent-EX.git
   cd "$HOME/MMDAgent-EX-2.1"
   cat requirements-linux.txt
   sudo apt-get update
-  xargs -a requirements-linux.txt sudo apt-get install
+  xargs -a requirements-linux.txt sudo apt-get install python3-tk libasound2-plugins
   cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
   cmake --build build --parallel 3 --target MMDAgent-EX Plugin_Remote
 )
@@ -62,7 +66,7 @@ python3 -IB demo.py --host "$MMD" --sample --check
 python3 -IB demo.py --host "$MMD" --sample --online --gui
 ```
 
-The first command checks connectivity without a key. The second starts an interactive session. On macOS you can also run `sh Start.command` and drag in the Release folder. Omit `--gui` to run without Tk.
+The first command checks connectivity without a key. The second starts an interactive session. Follow [Speak your first line](#speak-your-first-line) below. On macOS you can also run `sh Start.command` and drag in the Release folder. Omit `--gui` to run without Tk.
 
 ## Speak your first line
 
@@ -113,6 +117,6 @@ LIP_O お
 | No sound or mouth motion | Select the default output device before launch. On Windows Remote Desktop, enable audio redirection when connecting. Test a short speech WAV. Check the morph names, model alias and `AppData/Julius`. |
 | HTTP error | Check the key, access to the model, available balance and network. Never share the key. |
 
-Run `python3 -B -m unittest discover -s tests` (Windows `py -3 -B -m unittest discover -s tests`). Tests use local sockets and mocked API responses. CI also stages the checksum-verified Windows x64 distribution. On a desktop, run `python3 -IB tests/check_desktop.py --host "$MMD"` (PowerShell `py -3 -IB tests/check_desktop.py --host "$Mmd"`) to exercise the real host’s cancel and confirm buttons. It mocks synthesis and audio transfer. Use the WAV test above to check actual sound and lip movement.
+Run `python3 -B -m unittest discover -s tests` (Windows `py -3 -B -m unittest discover -s tests`). Tests use local sockets and mocked API responses. CI also stages the checksum-verified Windows x64 distribution. On a desktop, run `python3 -IB tests/check_desktop.py --host "$MMD"` (PowerShell `py -3 -IB tests/check_desktop.py --host "$Mmd"`) to exercise the real host’s cancel and confirm buttons. It mocks synthesis and audio transfer. For a complete check with a new line and the real speech service, follow the [live test and platform results](docs/live-test.md). Small mouth movements may persist in pauses between words.
 
 [MIT](LICENSE) covers this bridge and Meter. MMDAgent-EX, third-party models, dependencies and the Aniwaffle service have separate terms.
