@@ -55,7 +55,7 @@ jobs:
           if ((Get-FileHash $driver).Hash -ne '7ebc711ad1896ac88ab21e142f1017f8ff035f0f342bdb72fbb5e2eb881ba363') {
             throw 'Unexpected driver archive checksum'
           }
-          7z e $driver "-o$mesa" x64/opengl32.dll x64/libgallium_wgl.dll
+          7z e $driver "-o$mesa" x64/opengl32.dll x64/libgallium_wgl.dll x64/libglapi.dll
           if ($LASTEXITCODE -ne 0) { throw 'Could not stage the software renderer' }
           $started = Get-Date
           python -X utf8 -IB tests/windows_desktop.py $release $mesa

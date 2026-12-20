@@ -21,7 +21,7 @@ def check(release, mesa):
     def with_renderer(*args, **kwargs):
         binary, settings = stage(*args, **kwargs)
         # Keep the software OpenGL driver local to the disposable CI process.
-        for name in ("opengl32.dll", "libgallium_wgl.dll"):
+        for name in ("opengl32.dll", "libgallium_wgl.dll", "libglapi.dll"):
             shutil.copy2(mesa / name, binary.parent / name)
         return binary, settings
 
