@@ -1,6 +1,6 @@
 # Aniwaffle TTS for MMDAgent-EX
 
-[English](README.en.md) · [実行ファイルを入手](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/actions/workflows/test.yml?query=branch%3Amain) · [API キーを取得](https://aniwaffle.com/app/keys) · [音声 ID について](https://aniwaffle.com/docs/voices)
+[English](README.en.md) · [実行ファイルを入手](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/actions/workflows/test.yml?query=branch%3Amain) · [API キーを取得](https://aniwaffle.com/app/keys) · [音声 ID について](https://aniwaffle.com/docs/voices) · [シーンで音声を切り替えて確認する](docs/live-test.md)
 
 既存の MMDAgent-EX 2.1 のキャラクターに Waffle Mono で話してもらうための音声合成モジュールです。初期設定を済ませたら、いつもの `.fst` で **音声名だけ** を変更します。
 

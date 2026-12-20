@@ -1,6 +1,6 @@
 # Aniwaffle TTS for MMDAgent-EX
 
-[日本語](README.md) · [Download builds](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/actions/workflows/test.yml?query=branch%3Amain) · [Get an API key](https://aniwaffle.com/app/keys) · [Voice IDs](https://aniwaffle.com/docs/voices)
+[日本語](README.md) · [Download builds](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/actions/workflows/test.yml?query=branch%3Amain) · [Get an API key](https://aniwaffle.com/app/keys) · [Voice IDs](https://aniwaffle.com/docs/voices) · [Verify two voices in your scene](docs/live-test.md)
 
 Keep your character, scene and dialogue. After setup, switch to Waffle Mono by changing the **voice field** of a standard MMDAgent-EX `SYNTH_START` message.
 
