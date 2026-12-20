@@ -30,17 +30,44 @@ py -3 -IB demo.py --host "$Mmd" --sample --online --gui
 
 ## macOS と Linux
 
-[公式のビルド手順](https://mmdagent-ex.dev/docs/build/) に沿って [v2.1](https://github.com/mmdagent-ex/MMDAgent-EX/releases/tag/v2.1) をビルドします。`Release` 内の実行ファイル `MMDAgent-EX`、`Plugins/Plugin_Remote.so`、`AppData` を使います。グラフィカルなデスクトップ、OpenGL、既定の音声出力が必要です。
+`demo.py` のあるフォルダで作業します。[MMDAgent-EX v2.1](https://github.com/mmdagent-ex/MMDAgent-EX/releases/tag/v2.1) のビルドがある場合は「ビルド後の起動」に進みます。デスクトップ環境、OpenGL、既定の音声出力が必要です。
 
-`demo.py` のあるフォルダで次を実行します。パスは手元の `Release` に合わせてください。
+### macOS でのビルド
+
+Xcode Command Line Tools、[Homebrew](https://brew.sh/)、Git と Python 3.10 以降を用意します。[ビルドスクリプト](scripts/build-macos.sh) は新しいフォルダだけを使い、v2.1 の Cocoa の変数宣言、Poco 用の C++17、libpng の zlib リンクを調整します。すでに存在するフォルダは変更しません。
 
 ```sh
-MMD="$HOME/MMDAgent-EX/Release"
+brew install cmake poco glew libjpeg re2 portaudio minizip libsndfile libsamplerate sox rabbitmq-c libomp librdkafka jpeg-turbo
+sh scripts/build-macos.sh "$HOME/MMDAgent-EX-2.1"
+```
+
+### Ubuntu でのビルド
+
+Git と Python 3.10 以降が必要です。[公式手順](https://mmdagent-ex.dev/docs/build/) の依存パッケージを確認してインストールし、本体と Plugin_Remote をビルドします。GUI には `python3-tk` も必要です。
+
+```sh
+git clone --depth 1 --branch v2.1 https://github.com/mmdagent-ex/MMDAgent-EX.git "$HOME/MMDAgent-EX-2.1" && (
+  set -e
+  cd "$HOME/MMDAgent-EX-2.1"
+  cat requirements-linux.txt
+  sudo apt-get update
+  xargs -a requirements-linux.txt sudo apt-get install
+  cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+  cmake --build build --parallel 3 --target MMDAgent-EX Plugin_Remote
+)
+```
+
+### ビルド後の起動
+
+`Release` 内の実行ファイル `MMDAgent-EX`、`Plugins/Plugin_Remote.so`、`AppData` を一緒に残します。別の場所にビルドした場合はパスを変更してください。
+
+```sh
+MMD="$HOME/MMDAgent-EX-2.1/Release"
 python3 -IB demo.py --host "$MMD" --sample --check
 python3 -IB demo.py --host "$MMD" --sample --online --gui
 ```
 
-接続を確認した後、2 番目のコマンドで上の手順 5 から進めます。macOS では `sh Start.command` から起動して `Release` を指定する方法もあります。
+最初のコマンドで接続を確認します。2 番目のコマンドで上の手順 5 から進めます。macOS では `sh Start.command` から起動して `Release` を指定する方法もあります。Tk がない場合は `--gui` を外してください。
 
 ## 起動オプション
 
@@ -79,6 +106,6 @@ LIP_O お
 
 `--online` のときだけキーを使います。非表示入力の代わりに非公開の環境変数 `ANIWAFFLE_API_KEY` も使えます。セリフは確認前にローカルの本体へ届き、ログに残ることがあります。認証のないローカル TCP を使うため、信頼できる専用環境で実行してください。確認すると `https://aniwaffle.com/v1/audio/speech` へ 1 回だけ送ります。モデルは `waffle:0.1-preview`、声は `builtin_voice_051`。自動再試行はありません。口の動きは音声からの推定で、最後の再生完了を返すイベントはありません。
 
-`python3 -B -m unittest discover -s tests` でキー不要のテストを実行できます。CI は Python 側の動作と Windows 配布物の構成を検査します。実際の再生にはデスクトップでの確認が必要です。
+`python3 -B -m unittest discover -s tests` でキー不要のテストを実行できます。CI は Python 側の動作と Windows 配布物の構成を検査します。実際の確認画面はデスクトップで `python3 -IB tests/check_desktop.py --host "$MMD"` を使うと、キーなしでキャンセルと決定をテストできます。音声は送信しません。再生と口の動きは `--wav` で確認します。
 
 このコードと Meter は [MIT](LICENSE) です。MMDAgent-EX、依存ライブラリ、外部モデル、Aniwaffle サービスは各提供元の利用条件に従ってください。

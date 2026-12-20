@@ -25,15 +25,44 @@ The first command loads Meter, prints `OK` after the host sends `AVATAR|START`, 
 
 ## macOS and Linux
 
-Use the [upstream build guide](https://mmdagent-ex.dev/docs/build/) with [v2.1](https://github.com/mmdagent-ex/MMDAgent-EX/releases/tag/v2.1). The build produces `Release/MMDAgent-EX` and `Release/Plugins/Plugin_Remote.so` on both systems. Keep `Release/AppData` in place. Extract the [bridge ZIP](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/archive/refs/heads/main.zip), open a terminal next to `demo.py`, and set your actual Release path.
+Open a terminal next to `demo.py` in the extracted [bridge ZIP](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/archive/refs/heads/main.zip). If you have already built [MMDAgent-EX v2.1](https://github.com/mmdagent-ex/MMDAgent-EX/releases/tag/v2.1), skip to [Start the bridge](#start-the-bridge).
+
+### Build on macOS
+
+Install Xcode Command Line Tools, [Homebrew](https://brew.sh/), Git and Python 3.10 or newer. The [build script](scripts/build-macos.sh) checks out v2.1 into a new directory. It fixes a missing Cocoa window declaration, enables C++17 for Poco and links libpng to zlib. It refuses to modify an existing directory.
 
 ```sh
-MMD="$HOME/MMDAgent-EX/Release"
+brew install cmake poco glew libjpeg re2 portaudio minizip libsndfile libsamplerate sox rabbitmq-c libomp librdkafka jpeg-turbo
+sh scripts/build-macos.sh "$HOME/MMDAgent-EX-2.1"
+```
+
+### Build on Ubuntu
+
+Install Git and Python 3.10 or newer. Review the dependencies from the [upstream build guide](https://mmdagent-ex.dev/docs/build/) before installing them. The optional input window also needs `python3-tk`.
+
+```sh
+git clone --depth 1 --branch v2.1 https://github.com/mmdagent-ex/MMDAgent-EX.git "$HOME/MMDAgent-EX-2.1" && (
+  set -e
+  cd "$HOME/MMDAgent-EX-2.1"
+  cat requirements-linux.txt
+  sudo apt-get update
+  xargs -a requirements-linux.txt sudo apt-get install
+  cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+  cmake --build build --parallel 3 --target MMDAgent-EX Plugin_Remote
+)
+```
+
+### Start the bridge
+
+Keep `Release/MMDAgent-EX`, `Release/Plugins/Plugin_Remote.so` and `Release/AppData` together. If you used a different build directory, adjust the path below.
+
+```sh
+MMD="$HOME/MMDAgent-EX-2.1/Release"
 python3 -IB demo.py --host "$MMD" --sample --check
 python3 -IB demo.py --host "$MMD" --sample --online --gui
 ```
 
-The first command checks connectivity without a key. The second starts an interactive session. On macOS you can also run `sh Start.command` and drag in the Release folder.
+The first command checks connectivity without a key. The second starts an interactive session. On macOS you can also run `sh Start.command` and drag in the Release folder. Omit `--gui` to run without Tk.
 
 ## Speak your first line
 
@@ -84,6 +113,6 @@ LIP_O お
 | No sound or mouth motion | Select the default output device before launch. On Windows Remote Desktop, enable audio redirection when connecting. Test a short speech WAV. Check the morph names, model alias and `AppData/Julius`. |
 | HTTP error | Check the key, access to the model, available balance and network. Never share the key. |
 
-Run `python3 -B -m unittest discover -s tests` (Windows `py -3 -B -m unittest discover -s tests`). Tests use local sockets and mocked API responses. CI also stages the checksum-verified Windows x64 distribution. Verify actual sound and lip movement on a desktop with the WAV test above.
+Run `python3 -B -m unittest discover -s tests` (Windows `py -3 -B -m unittest discover -s tests`). Tests use local sockets and mocked API responses. CI also stages the checksum-verified Windows x64 distribution. On a desktop, run `python3 -IB tests/check_desktop.py --host "$MMD"` (PowerShell `py -3 -IB tests/check_desktop.py --host "$Mmd"`) to exercise the real host’s cancel and confirm buttons. It mocks synthesis and audio transfer. Use the WAV test above to check actual sound and lip movement.
 
 [MIT](LICENSE) covers this bridge and Meter. MMDAgent-EX, third-party models, dependencies and the Aniwaffle service have separate terms.
