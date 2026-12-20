@@ -31,6 +31,12 @@ diff --git a/Library_GLFW/src/lib/cocoa/cocoa_window.m b/Library_GLFW/src/lib/co
 PATCH
 # Homebrew Poco headers require C++17. v2.1 forces C++14 for this target.
 sed -i '' 's/-std=c++14/-std=c++17/' Library_MMDAgent/CMakeLists.txt
+# The bundled libpng uses zlib directly. Link it explicitly on Apple Silicon.
+cat >> Library_libpng/CMakeLists.txt <<'CMAKE'
+
+find_package(ZLIB REQUIRED)
+target_link_libraries(LIBPNG PUBLIC ZLIB::ZLIB)
+CMAKE
 cmake -S . -B build -DCMAKE_CXX_STANDARD=17 -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.10
 cmake --build build --parallel 3 --target MMDAgent-EX Plugin_Remote
 printf 'Use --host "%s/Release"\n' "$PWD"
