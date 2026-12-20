@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build a private copy of the two MMDAgent-EX targets needed by demo.py.
+# Build a private copy of MMDAgent-EX and the four plugins used by waffle-tts.
 set -eu
 case "$(uname -s)" in
     Darwin) ;;
@@ -37,6 +37,10 @@ cat >> Library_libpng/CMakeLists.txt <<'CMAKE'
 find_package(ZLIB REQUIRED)
 target_link_libraries(LIBPNG PUBLIC ZLIB::ZLIB)
 CMAKE
+# Recent SDKs no longer ship the legacy AGL framework.
+if [ ! -d "$(xcrun --show-sdk-path)/System/Library/Frameworks/AGL.framework" ]; then
+    sed -i '' '/"-framework AGL"/d' CMakeLists.txt
+fi
 cmake -S . -B build -DCMAKE_CXX_STANDARD=17 -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.10
-cmake --build build --parallel 3 --target MMDAgent-EX Plugin_Remote
-printf 'Use --host "%s/Release"\n' "$PWD"
+cmake --build build --parallel 3 --target MMDAgent-EX Plugin_AnyScript Plugin_VIManager Plugin_Remote Plugin_Audio
+printf 'Built "%s/Release/MMDAgent-EX"\n' "$PWD"

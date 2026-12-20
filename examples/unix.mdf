@@ -1,0 +1,4 @@
+# Merge into a trusted scene. Make ./waffle-tts executable first.
+Plugin_AnyScript_Command=./waffle-tts
+Plugin_AnyScript_AllLog=false
+Plugin_Remote_Speak_16k=false

@@ -1,0 +1,4 @@
+# Merge into a trusted scene. Put waffle-tts.exe next to the scene MDF.
+Plugin_AnyScript_Command=waffle-tts.exe
+Plugin_AnyScript_AllLog=false
+Plugin_Remote_Speak_16k=false

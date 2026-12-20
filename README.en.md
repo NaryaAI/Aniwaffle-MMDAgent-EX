@@ -1,122 +1,104 @@
-# Aniwaffle × MMDAgent-EX
+# Aniwaffle TTS for MMDAgent-EX
 
-[日本語](README.md) · [Download the bridge](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/archive/refs/heads/main.zip) · [Get an Aniwaffle API key](https://aniwaffle.com/app/keys) · [CI](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/actions/workflows/test.yml)
+[日本語](README.md) · [Download builds](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/actions/workflows/test.yml?query=branch%3Amain) · [Get an API key](https://aniwaffle.com/app/keys) · [Voice IDs](https://aniwaffle.com/docs/voices)
 
-Type a Japanese line and confirm it inside MMDAgent-EX 2.1. The character speaks with Maki, a Waffle Mono voice. This Python bridge sends the audio to the host's [Plugin_Remote](https://mmdagent-ex.dev/docs/remote-speech/) for playback and lip sync. It runs alongside the host without changing its speech menus or installation.
+Keep your character, scene and dialogue. After setup, switch to Waffle Mono by changing the **voice field** of a standard MMDAgent-EX `SYNTH_START` message.
 
-Use Python 3.10 or newer. There are no pip dependencies. The optional Japanese input window needs Tk. You need a desktop with OpenGL and an active default audio output. The sample includes [Meter](meter.py), an original 3D robot generated locally with four mouth morphs.
+```diff
+- KEY|1 SYNTH_START|0|mei_voice_normal|こんにちは、聞こえますか？
++ KEY|1 SYNTH_START|0|waffle:builtin_voice_051|こんにちは、聞こえますか？
+```
 
-**Already have a key and MMDAgent-EX?** [Run the live test on Windows, macOS or Linux](docs/live-test.md). Use `--online` to speak a line you type. The bridge requests fresh audio after you confirm in MMDAgent-EX. No local speech file is required.
+Use **any Aniwaffle voice your API key can access**, including built-in voices and voices cloned in your workspace. The field is `waffle:` followed by the full voice ID. The example ID is only one choice. No Python, separate UI or pre-generated speech is required.
 
-## Windows x64
+## 1. Get the executable
 
-1. Install [Python for Windows](https://www.python.org/downloads/windows/) with the Python launcher and Tcl/Tk, plus the [Visual C++ v14 x64 runtime](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist).
-2. Extract the [official MMDAgent-EX 2.1 x64 ZIP](https://github.com/mmdagent-ex/MMDAgent-EX/releases/download/v2.1/MMDAgent-EX-x64-v2.1.zip). Keep `MMDAgent-EX.exe`, `AppData`, `Plugins` and `DLLs64` together.
-3. Extract the [bridge ZIP](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/archive/refs/heads/main.zip) separately and double-click **Start.cmd** next to `demo.py`. Drag the folder containing `MMDAgent-EX.exe` into the terminal and press Enter. The bridge starts MMDAgent-EX for you.
-4. Follow [Speak your first line](#speak-your-first-line) below.
+In [GitHub Actions](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/actions/workflows/test.yml?query=branch%3Amain), open a successful **Test and package** run on `main`. Sign in to GitHub to download an artifact. Extract the ZIP and copy the executable into the folder containing your scene's `.mdf`.
 
-Prefer PowerShell? From the folder containing `demo.py`, set the path to your extracted host and run these commands. Substitute `python` for `py -3` if you use a Python installation without the launcher.
+| Platform | Artifact | Executable |
+| --- | --- | --- |
+| Windows x64 | `waffle-tts-windows-amd64` | `waffle-tts.exe` |
+| macOS, Apple silicon | `waffle-tts-darwin-arm64` | `waffle-tts` |
+| macOS, Intel | `waffle-tts-darwin-amd64` | `waffle-tts` |
+| Linux x64 / ARM64 | `waffle-tts-linux-amd64` / `waffle-tts-linux-arm64` | `waffle-tts` |
+
+You can also [download the source](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/archive/refs/heads/main.zip). With Go 1.23 or newer, run `go build -o waffle-tts.exe .` on Windows or `go build -o waffle-tts .` on macOS/Linux. The adapter uses the Go standard library. The artifacts are unsigned. If your system requires a trusted local build, use the source.
+
+## 2. Connect an existing scene
+
+Use a trusted [MMDAgent-EX 2.1 installation](https://github.com/mmdagent-ex/MMDAgent-EX/releases/tag/v2.1) with **AnyScript**, **Remote**, **Audio** and **VIManager** enabled. VIManager runs your `.fst`. On macOS and Linux install SoX so that `play` is available. See [host setup](HOST.md) if a plugin is missing.
+
+Add **one** command to the scene's `.mdf`. Use the line for your OS.
+
+**Windows** ([settings](examples/windows.mdf))
+
+```ini
+Plugin_AnyScript_Command=waffle-tts.exe
+```
+
+**macOS / Linux** ([settings](examples/unix.mdf))
+
+```ini
+Plugin_AnyScript_Command=./waffle-tts
+```
+
+If another script already uses that slot, use an unused numbered slot such as `Plugin_AnyScript_Command1`. Keep `Plugin_AnyScript_AllLog=false` and `Plugin_Remote_Speak_16k=false` (the defaults). The latter lets Plugin_Audio report playback events. This integration needs no listening port or socket configuration.
+
+## 3. Set the key and choose a voice
+
+Open a terminal in the scene directory. Keep it open for the next step. Use the [API key](https://aniwaffle.com/app/keys) from the workspace that owns the voice. Skip the key prompt command if `ANIWAFFLE_API_KEY` is already set.
+
+**Windows PowerShell**
 
 ```powershell
-$Mmd = "C:\Tools\MMDAgent-EX-x64-v2.1"
-py -3 -IB demo.py --host "$Mmd" --sample --check
-py -3 -IB demo.py --host "$Mmd" --sample --online --gui
+$env:ANIWAFFLE_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'Aniwaffle API key' -AsSecureString)).Password
+.\waffle-tts.exe --list-voices
 ```
 
-The first command loads Meter, prints `OK` after the host sends `AVATAR|START`, and exits without a key or playback. The second opens the interactive session. For terminal input, omit `--gui` from the second command. Type a line at each of the two prompts. Choose **キャンセル** on the first and **Waffle で読み上げる** on the second to try both paths. The two choices are in the robot window.
+**macOS / Linux** (Bash or Zsh)
 
-## macOS and Linux
-
-Open a terminal next to `demo.py` in the extracted [bridge ZIP](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/archive/refs/heads/main.zip). If you have already built [MMDAgent-EX v2.1](https://github.com/mmdagent-ex/MMDAgent-EX/releases/tag/v2.1), skip to [Start the bridge](#start-the-bridge).
-
-### Build on macOS
-
-Install Xcode Command Line Tools, [Homebrew](https://brew.sh/), Git and Python 3.10 or newer. The [build script](scripts/build-macos.sh) downloads and verifies the v2.1 archive in a new directory. It fixes a missing Cocoa window declaration, enables C++17 for Poco and links libpng to zlib. It refuses to modify an existing directory.
-
-```sh
-brew install cmake poco glew libjpeg re2 portaudio minizip libsndfile libsamplerate sox rabbitmq-c libomp librdkafka jpeg-turbo
-sh scripts/build-macos.sh "$HOME/MMDAgent-EX-2.1"
+```bash
+chmod +x ./waffle-tts
+export ANIWAFFLE_API_KEY="$(bash -c 'read -rs -p "Aniwaffle API key: " key </dev/tty && printf %s "$key"')"
+echo
+./waffle-tts --list-voices
 ```
 
-For the input window, try `python3 -m tkinter`. Close the test window before starting the bridge. If your Homebrew Python lacks Tk, check `python3 --version` and add the matching Tk package. For example, Python 3.14 uses [`brew install python-tk@3.14`](https://formulae.brew.sh/formula/python-tk@3.14). The terminal version works without Tk.
+The command calls [GET /v1/voices](https://aniwaffle.com/docs/api-voices) and prints the **ready-to-paste voice field** followed by the display name. Copy the first column for the voice you want. You can also copy an ID in Studio and add the `waffle:` prefix yourself. A display name alone will not work. There is no built-in voice allowlist or fallback to a different speaker.
 
-### Build on Ubuntu
+## 4. Run your scene
 
-Install Git and Python 3.10 or newer. Review the dependencies from the [upstream build guide](https://mmdagent-ex.dev/docs/build/) before installing them. The optional input window also needs `python3-tk`.
+Find a line in your `.fst` that speaks after the character has loaded. Replace the voice field as shown above. Keep the existing model alias, text and trigger. To try two voices on different keys, adapt [voices.fst](examples/voices.fst) to your scene's idle state and alias.
 
-```sh
-git clone --depth 1 --branch v2.1 https://github.com/mmdagent-ex/MMDAgent-EX.git "$HOME/MMDAgent-EX-2.1" && (
-  set -e
-  cd "$HOME/MMDAgent-EX-2.1"
-  cat requirements-linux.txt
-  sudo apt-get update
-  xargs -a requirements-linux.txt sudo apt-get install python3-tk libasound2-plugins
-  cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-  cmake --build build --parallel 3 --target MMDAgent-EX Plugin_Remote
-)
+Start the host from the **same terminal**. Replace the host path and `main.mdf` with your own.
+
+```powershell
+& 'C:\Tools\MMDAgent-EX-x64-v2.1\MMDAgent-EX.exe' '.\main.mdf'
 ```
 
-### Start the bridge
-
-Keep `Release/MMDAgent-EX`, `Release/Plugins/Plugin_Remote.so` and `Release/AppData` together. If you used a different build directory, adjust the path below.
-
-```sh
-MMD="$HOME/MMDAgent-EX-2.1/Release"
-python3 -IB demo.py --host "$MMD" --sample --check
-python3 -IB demo.py --host "$MMD" --sample --online --gui
+```bash
+"$HOME/MMDAgent-EX-2.1/Release/MMDAgent-EX" ./main.mdf
 ```
 
-The first command checks connectivity without a key. The second starts an interactive session. Follow [Speak your first line](#speak-your-first-line) below. On macOS you can also run `sh Start.command` and drag in the Release folder. Omit `--gui` to run without Tk.
+Focus the character window and use the scene's trigger. In the example, press **1**. The host speaks once with the chosen voice. Every accepted Waffle command requests fresh speech and may incur charges. A scene can issue messages automatically. Only run trusted scenes and plugins while your key is in the environment. Keep keys out of scene files, arguments, screenshots and source control.
 
-## Speak your first line
+## Integration contract
 
-1. When the terminal shows **Aniwaffle API キー（非表示）**, paste your [Aniwaffle API key](https://aniwaffle.com/app/keys) and press Enter. The terminal hides the characters. You can also supply `ANIWAFFLE_API_KEY` through your private environment. Keep keys out of command lines, screenshots and project files.
-2. Enter **こんにちは、聞こえますか？** in **読み上げるセリフ**. Click **MMDAgent-EX に送る**. This shows the line in the character window.
-3. Choose **キャンセル** to skip the request. To hear it, send the line again and choose **Waffle で読み上げる** inside MMDAgent-EX. **Each confirmed line can incur charges.** You should hear Maki and see the robot's mouth move, then close.
-4. Type another line, or close the input window to stop. The waveform represents outgoing audio. The bridge does not record your desktop or microphone.
+- The official [AnyScript submodule](https://mmdagent-ex.dev/docs/submodule/) runs the executable and connects it to the [speech message queue](https://mmdagent-ex.dev/docs/tts-test/). It ignores voice fields without the `waffle:` prefix. Keep aliases and voice IDs free of spaces, newlines and `|`.
+- A matching message sends one [speech request](https://aniwaffle.com/docs/openai-compatible) with the selected ID and model `waffle:0.1-preview`. There are no automatic retries. The mono PCM WAV must be shorter than 60 seconds. Split longer dialogue at sentence boundaries.
+- The adapter passes the original WAV to [SPEAK_START](https://mmdagent-ex.dev/docs/sound/) through a temporary file. MMDAgent-EX owns playback and lip motion. On normal completion the file is removed after both playback and speech processing end. The adapter emits `SYNTH_EVENT_START|0` on the player's start event and `SYNTH_EVENT_STOP|0` after both stop events. Substitute your model alias for `0`.
+- `SYNTH_STOP|0` cancels the pending request or stops playback. It cannot undo a request already processed by the service. A new line for the same alias interrupts the previous one. The host has one speech player, so serialize different characters. Avoid overlapping other `SPEAK_START` calls or competing speech engines.
+- Handle `WAFFLE_ERROR|0|reason` in your scenario, especially if it waits for a start event. A failed request never starts playback. Examples include `missing_api_key`, `http_401`, `http_429`, `busy` and `timeout`.
 
-## Other launch options
+## Troubleshooting
 
-Replace the indicated arguments in the commands above. Run `python3 -IB demo.py --help` for all options.
-
-| To | Change |
+| Symptom | Check |
 | --- | --- |
-| Test playback and lip sync without an API key | Replace `--online --gui` with `--wav "voice.wav"`. Use a short spoken 16-bit integer PCM WAV, mono or stereo, 8–192 kHz, up to 64 MiB. |
-| Skip Tk | Omit `--gui`. Enter two lines in the terminal or press Enter for each Japanese example. Confirm each line in the host. |
-| Use your own character | Replace `--sample` with `--character "path/to/hero.pmd"`. Use a model you have permission to run. |
-| Use your own control logic | See [integration details](#integration-details) and [connecting a scene](#connecting-a-scene). |
+| Nothing happens | Verify the four plugins, model alias and FST trigger. AnyScript needs the executable, not the ZIP. Launch from the directory containing the scene. |
+| Voice missing or rejected | Run `--list-voices` with the same key. Paste the entire first column and check workspace permissions. |
+| No sound or no stop event | Check the system output, Plugin_Audio, SoX on Unix and the two default settings in step 2. |
+| The character's mouth behaves unexpectedly | Check the model's lip mapping and host settings. Lip movement is estimated by the host. |
 
-Keep textures next to the original model. Create `hero.pmd.shapemap` next to `hero.pmd` in UTF-8. Match the names on the right to your model's actual morphs.
+For diagnostics, append ` --trace events.log` to the AnyScript command, using a new filename. The log contains timestamps, aliases, events and safe error codes. The host itself may log dialogue and temporary paths. Run `go test ./...` to test without credentials.
 
-```text
-LIP_A あ
-LIP_I い
-LIP_U う
-LIP_O お
-```
-
-### Connecting a scene
-
-1. Merge [these settings](examples/remote.mdf) into a copy of the scene's MDF. Disable competing WebSocket connections, prompts and other controllers for this session.
-2. Start the listener **first** with `python3 -IB demo.py --existing --alias 0 --online --gui` (use `py -3` on Windows). Replace `0` with your model alias.
-3. Within 120 seconds launch MMDAgent-EX with your scene. Press Enter in the terminal when the character appears, then follow the key prompt. The client connects to `127.0.0.1:39393`. To change ports, set both `--port` and `Plugin_Remote_Port` in the MDF. You manage this host's lifetime.
-
-## Integration details
-
-- [host.py](host.py) stages a temporary copy of the executable, AppData, Plugin_Remote and required bundled libraries. It binds the listener on loopback and keeps the API key out of the child environment. The model stays beside its textures. Automatic mode starts and stops its own process.
-- [demo.py](demo.py) manages the [TCP session](https://mmdagent-ex.dev/docs/remote-tcpip/). It loads the model, sends `__AV_START` and `__AV_SETMODEL`, then waits for `AVATAR|START`. To replace the input UI, use `Session.speak(line, key, status_callback)` on a started session. Use one line of 1–80 characters without a pipe or newline.
-- Before synthesis, the bridge checks for the exact prompt echo followed by choice 0. The host sees each line before confirmation and may log it. The local port is unauthenticated. Use a trusted machine and scene.
-- [waffle.py](waffle.py) sends one HTTPS POST to `https://aniwaffle.com/v1/audio/speech` per confirmed line with model `waffle:0.1-preview`, voice `builtin_voice_051` and WAV output. There are no automatic retries, redirects or model changes. It converts the WAV to signed 16-bit little-endian mono PCM at 16 kHz and sends `SNDFILE`, length-prefixed `SND` blocks and `SNDBRKS`. The host estimates mouth motion from audio. Playback completion is timed locally because this protocol has no per-clip completion acknowledgement.
-
-## Troubleshooting and tests
-
-| Symptom | What to check |
-| --- | --- |
-| Host exits or connection times out | Start the original build on its own. Check the complete release, runtime libraries and graphics driver. If temporary executables are blocked, use your own scene. |
-| Missing Tk or no input window | Check `python3 -m tkinter` or use the terminal without `--gui`. The API key prompt appears in the terminal before the input window. |
-| No sound or mouth motion | Select the default output device before launch. On Windows Remote Desktop, enable audio redirection when connecting. Test a short speech WAV. Check the morph names, model alias and `AppData/Julius`. |
-| HTTP error | Check the key, access to the model, available balance and network. Never share the key. |
-
-Run `python3 -B -m unittest discover -s tests` (Windows `py -3 -B -m unittest discover -s tests`). Tests use local sockets and mocked API responses. CI also stages the checksum-verified Windows x64 distribution. On a desktop, run `python3 -IB tests/check_desktop.py --host "$MMD"` (PowerShell `py -3 -IB tests/check_desktop.py --host "$Mmd"`) to exercise the real host’s cancel and confirm buttons. It mocks synthesis and audio transfer. For a complete check with a new line and the real speech service, follow the [live test and platform results](docs/live-test.md). Small mouth movements may persist in pauses between words.
-
-[MIT](LICENSE) covers this bridge and Meter. MMDAgent-EX, third-party models, dependencies and the Aniwaffle service have separate terms.
+[MIT](LICENSE) covers this adapter. MMDAgent-EX and Aniwaffle have their own terms.

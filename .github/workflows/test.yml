@@ -1,4 +1,4 @@
-name: Bridge tests
+name: Test and package
 
 on:
   push:
@@ -9,40 +9,70 @@ permissions:
   contents: read
 
 jobs:
-  offline:
+  test:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2022, macos-latest, ubuntu-latest]
-        python: ['3.12']
-        include:
-          - os: ubuntu-latest
-            python: '3.10'
+        os: [windows-2022, macos-15, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
-    env:
-      PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          python-version: ${{ matrix.python }}
-      - run: python -IB demo.py --help
-      - run: python -B -m unittest discover -v -s tests
-      - name: Stage the official MMDAgent-EX v2.1 x64 package
-        if: runner.os == 'Windows'
-        shell: pwsh
+          go-version: 'stable'
+          cache: false
+      - run: go vet ./...
+      - run: go test -timeout 60s ./...
+      - if: runner.os == 'Linux'
+        run: go test -race -timeout 60s ./...
+      - name: Exercise the executable without an API key
+        shell: bash
         run: |
-          $archive = Join-Path $env:RUNNER_TEMP 'host.zip'
-          $folder = Join-Path $env:RUNNER_TEMP 'host'
-          Invoke-WebRequest 'https://github.com/mmdagent-ex/MMDAgent-EX/releases/download/v2.1/MMDAgent-EX-x64-v2.1.zip' -OutFile $archive
-          if ((Get-FileHash $archive).Hash -ne '277392b0b0713e3d7c369384ea682beaa7d4a1ec763306fd148cc7a0e9b69406') {
-            throw 'Unexpected host archive checksum'
-          }
-          Expand-Archive $archive -DestinationPath $folder
-          python -IB tests/check_release.py (Join-Path $folder 'MMDAgent-EX-x64-v2.1')
+          set -euo pipefail
+          go build -o waffle-test.exe .
+          unset ANIWAFFLE_API_KEY
+          result=$(printf '%s\n' 'SYNTH_START|0|mei_voice_normal|hello' 'SYNTH_START|0|waffle:example|hello' | ./waffle-test.exe)
+          test "$result" = 'WAFFLE_ERROR|0|missing_api_key'
+
+  package:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        include:
+          - {os: windows, arch: amd64, extension: '.exe'}
+          - {os: darwin, arch: arm64, extension: ''}
+          - {os: darwin, arch: amd64, extension: ''}
+          - {os: linux, arch: amd64, extension: ''}
+          - {os: linux, arch: arm64, extension: ''}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version: 'stable'
+          cache: false
+      - name: Build one executable
+        env:
+          GOOS: ${{ matrix.os }}
+          GOARCH: ${{ matrix.arch }}
+          CGO_ENABLED: '0'
+        run: |
+          go build -buildvcs=false -trimpath -ldflags="-s -w" -o "dist/waffle-tts${{ matrix.extension }}" .
+          cp README*.md LICENSE dist/
+          cp -r examples dist/
+          (cd dist && sha256sum waffle-tts* > SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: waffle-tts-${{ matrix.os }}-${{ matrix.arch }}
+          path: dist/
+          if-no-files-found: error
 
   mac-host:
     if: github.event_name == 'workflow_dispatch'
@@ -55,14 +85,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Build the macOS host and Plugin_Remote
+      - name: Build the macOS host and speech plugins
         run: |
           brew install cmake poco glew libjpeg re2 portaudio minizip libsndfile libsamplerate sox rabbitmq-c libomp librdkafka jpeg-turbo
           sh scripts/build-macos.sh "$RUNNER_TEMP/MMDAgent-EX-2.1"
-      - name: Load Meter and start a local session
-        run: |
-          python3 -IB demo.py --host "$RUNNER_TEMP/MMDAgent-EX-2.1/Release" --sample --check
-          python3 -IB tests/check_desktop.py --host "$RUNNER_TEMP/MMDAgent-EX-2.1/Release"
+      - run: sh tests/check-host.sh "$RUNNER_TEMP/MMDAgent-EX-2.1/Release"
 
   linux-host:
     if: github.event_name == 'workflow_dispatch'
@@ -82,14 +109,7 @@ jobs:
         working-directory: upstream
         run: |
           sudo apt-get update -qq
-          xargs -a requirements-linux.txt sudo apt-get install -y --no-install-recommends xvfb xauth libasound2-plugins python3-tk
+          xargs -a requirements-linux.txt sudo apt-get install -y --no-install-recommends xvfb xauth libasound2-plugins sox
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-          cmake --build build --parallel 3 --target MMDAgent-EX Plugin_Remote
-      - name: Exercise native prompts and the Tk input window
-        run: |
-          pulseaudio --start --exit-idle-time=-1
-          pactl load-module module-null-sink sink_name=bridge_test rate=16000 channels=1
-          pactl set-default-sink bridge_test
-          xvfb-run -a python3 -IB demo.py --host upstream/Release --sample --check
-          xvfb-run -a python3 -IB tests/check_desktop.py --host upstream/Release
-          xvfb-run -a python3 -IB tests/check_gui.py --host upstream/Release
+          cmake --build build --parallel 3 --target MMDAgent-EX Plugin_AnyScript Plugin_VIManager Plugin_Remote Plugin_Audio
+      - run: xvfb-run -a sh tests/check-host.sh upstream/Release
