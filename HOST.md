@@ -1,6 +1,6 @@
 # MMDAgent-EX 2.1 host setup
 
-[日本語](README.md) · [English](README.en.md) · [Upstream build instructions](https://mmdagent-ex.dev/docs/build/)
+[English](README.md) · [日本語](README.ja.md) · [Upstream build instructions](https://mmdagent-ex.dev/docs/build/)
 
 Skip these steps if your existing host provides the four plugins below. This repository contains the TTS adapter. Use your own model and scene.
 
@@ -40,4 +40,4 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel 3 --target MMDAgent-EX Plugin_AnyScript Plugin_VIManager Plugin_Remote Plugin_Audio
 ```
 
-On macOS and Linux, leave the executable, `AppData` and `Plugins` together in `Release`. Check `play --version` in the terminal used to start MMDAgent-EX. For the adapter setup, return to the scene folder and [connect your scene](README.en.md#2-connect-an-existing-scene).
+On macOS and Linux, leave the executable, `AppData` and `Plugins` together in `Release`. Check `play --version` in the terminal used to start MMDAgent-EX. For the adapter setup, return to the scene folder and [connect your scene](README.md#2-connect-an-existing-scene).

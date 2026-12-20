@@ -1,6 +1,6 @@
 # Verify the integration in your own scene
 
-[日本語の手順](../README.md) · [Setup in English](../README.en.md)
+[Setup in English](../README.md) · [日本語の手順](../README.ja.md)
 
 1. Start with a working MMDAgent-EX scene. Register `waffle-tts` in its MDF and set `ANIWAFFLE_API_KEY` in the terminal that will launch the host.
 2. Run `waffle-tts --list-voices` from the scene directory (prefix it with `./` on Unix or `.\` on Windows). Choose two different entries from the first column.
