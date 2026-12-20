@@ -10,12 +10,12 @@ if [ -e "$dest" ] || [ -L "$dest" ]; then
     echo "Choose a new directory. Already exists: $dest" >&2
     exit 1
 fi
-git clone --depth 1 --branch v2.1 https://github.com/mmdagent-ex/MMDAgent-EX.git "$dest"
+mkdir "$dest"
 cd "$dest"
-if [ "$(git rev-parse HEAD)" != "860216d99d87ec4603ad0382366381112ee0cbd9" ]; then
-    echo "Unexpected source revision. Stopping before build." >&2
-    exit 1
-fi
+curl -fL --retry 3 --connect-timeout 20 -o source.tar.gz \
+    https://codeload.github.com/mmdagent-ex/MMDAgent-EX/tar.gz/refs/tags/v2.1
+echo "d0bb88c96061bdae12f950e36a1b38b56be1a43d46093942aef0a5771aeb70ce  source.tar.gz" | shasum -a 256 -c -
+tar -xzf source.tar.gz --strip-components 1
 # In v2.1, the Cocoa enable-full-screen function uses win without declaring it.
 # Use the same window as the adjacent disable-full-screen function.
 git apply <<'PATCH'

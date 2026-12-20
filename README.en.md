@@ -29,7 +29,7 @@ Open a terminal next to `demo.py` in the extracted [bridge ZIP](https://github.c
 
 ### Build on macOS
 
-Install Xcode Command Line Tools, [Homebrew](https://brew.sh/), Git and Python 3.10 or newer. The [build script](scripts/build-macos.sh) checks out v2.1 into a new directory. It fixes a missing Cocoa window declaration, enables C++17 for Poco and links libpng to zlib. It refuses to modify an existing directory.
+Install Xcode Command Line Tools, [Homebrew](https://brew.sh/), Git and Python 3.10 or newer. The [build script](scripts/build-macos.sh) downloads and verifies the v2.1 archive in a new directory. It fixes a missing Cocoa window declaration, enables C++17 for Poco and links libpng to zlib. It refuses to modify an existing directory.
 
 ```sh
 brew install cmake poco glew libjpeg re2 portaudio minizip libsndfile libsamplerate sox rabbitmq-c libomp librdkafka jpeg-turbo
