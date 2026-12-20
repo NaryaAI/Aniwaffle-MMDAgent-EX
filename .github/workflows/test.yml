@@ -51,8 +51,8 @@ jobs:
           $release = Join-Path $env:RUNNER_TEMP 'host/MMDAgent-EX-x64-v2.1'
           $driver = Join-Path $env:RUNNER_TEMP 'mesa.7z'
           $mesa = Join-Path $env:RUNNER_TEMP 'mesa'
-          Invoke-WebRequest 'https://github.com/pal1000/mesa-dist-win/releases/download/26.3.2/mesa3d-26.3.2-release-msvc.7z' -OutFile $driver
-          if ((Get-FileHash $driver).Hash -ne 'c84f03ab5732298821e9d72c9d459f5301a1f1a98ce9a195f0e5fabfc8056d08') {
+          Invoke-WebRequest 'https://github.com/pal1000/mesa-dist-win/releases/download/24.3.4/mesa3d-24.3.4-release-msvc.7z' -OutFile $driver
+          if ((Get-FileHash $driver).Hash -ne '7ebc711ad1896ac88ab21e142f1017f8ff035f0f342bdb72fbb5e2eb881ba363') {
             throw 'Unexpected driver archive checksum'
           }
           7z e $driver "-o$mesa" x64/opengl32.dll x64/libgallium_wgl.dll
@@ -66,3 +66,29 @@ jobs:
               ForEach-Object { Write-Output "Faulting module: $($_.Properties[3].Value)" }
             exit 1
           }
+
+  mac-host:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
+    timeout-minutes: 18
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: mmdagent-ex/MMDAgent-EX
+          ref: 860216d99d87ec4603ad0382366381112ee0cbd9 # v2.1
+          path: upstream
+          persist-credentials: false
+      - name: Build the macOS host and Plugin_Remote
+        working-directory: upstream
+        run: |
+          brew install poco glew libjpeg re2 portaudio minizip libsndfile libsamplerate sox rabbitmq-c libomp librdkafka jpeg-turbo
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.10
+          cmake --build build --parallel 3 --target MMDAgent-EX Plugin_Remote
+      - name: Load Meter and start a local session
+        run: python3 -IB demo.py --host upstream/Release --sample --check
