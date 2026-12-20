@@ -16,7 +16,7 @@ def check(release, mesa):
 
     def software_environment(root):
         # On a headless runner Mesa must not try to create a D3D device.
-        return dict(environment(root), GALLIUM_DRIVER="llvmpipe", LP_NUM_THREADS="2")
+        return dict(environment(root), GALLIUM_DRIVER="softpipe")
 
     def with_renderer(*args, **kwargs):
         binary, settings = stage(*args, **kwargs)
