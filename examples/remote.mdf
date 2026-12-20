@@ -1,0 +1,10 @@
+# Merge into your own scene's .mdf. Use --existing --port 39393.
+http_server=false
+enablePlugin=Remote
+Plugin_Remote_EnableClient=true
+Plugin_Remote_Hostname=127.0.0.1
+Plugin_Remote_Port=39393
+Plugin_Remote_EnableServer=false
+Plugin_Remote_AllLog=false
+Plugin_Remote_EnableLocalLipsync=false
+Plugin_Remote_EnableLocalPassthrough=false

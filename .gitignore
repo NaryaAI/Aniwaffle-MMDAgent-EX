@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+*.wav
+*.mp3
+*.mp4
+*.pmd
+*.pmd.shapemap
+*.zip
+*.log
+.DS_Store
+/Release/
+/MMDAgent-EX*/
+.ruff_cache/

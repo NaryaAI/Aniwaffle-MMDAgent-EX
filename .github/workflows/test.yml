@@ -1,0 +1,52 @@
+name: Bridge tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+        python: ['3.12']
+        include:
+          - os: ubuntu-latest
+            python: '3.10'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -IB demo.py --help
+      - run: python -B -m unittest discover -v -s tests
+      - name: Stage the official MMDAgent-EX v2.1 x64 package
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'host.zip'
+          $folder = Join-Path $env:RUNNER_TEMP 'host'
+          Invoke-WebRequest 'https://github.com/mmdagent-ex/MMDAgent-EX/releases/download/v2.1/MMDAgent-EX-x64-v2.1.zip' -OutFile $archive
+          if ((Get-FileHash $archive).Hash -ne '277392b0b0713e3d7c369384ea682beaa7d4a1ec763306fd148cc7a0e9b69406') {
+            throw 'Unexpected host archive checksum'
+          }
+          Expand-Archive $archive -DestinationPath $folder
+          python -IB tests/check_release.py (Join-Path $folder 'MMDAgent-EX-x64-v2.1')
+      - name: Check the native Windows model and plugin handshake
+        if: runner.os == 'Windows' && github.event_name == 'workflow_dispatch'
+        timeout-minutes: 3
+        shell: pwsh
+        run: |
+          $release = Join-Path $env:RUNNER_TEMP 'host/MMDAgent-EX-x64-v2.1'
+          python -IB demo.py --host $release --sample --check
