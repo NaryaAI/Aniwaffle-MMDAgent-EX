@@ -1,6 +1,6 @@
 # Aniwaffle TTS for MMDAgent-EX
 
-[日本語](README.ja.md) · [Download builds](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/actions/workflows/test.yml?query=branch%3Amain) · [Get an API key](https://aniwaffle.com/app/keys) · [Voice IDs](https://aniwaffle.com/docs/voices) · [Verify two voices in your scene](docs/live-test.md)
+[日本語](README.ja.md) · [Download](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/releases/latest) · [Get an API key](https://aniwaffle.com/app/keys) · [Voice IDs](https://aniwaffle.com/docs/voices) · [Verify two voices in your scene](docs/live-test.md)
 
 Keep your character, scene and dialogue. After setup, switch to Waffle Mono by changing the **voice field** of a standard MMDAgent-EX `SYNTH_START` message.
 
@@ -13,16 +13,16 @@ Use **any Aniwaffle voice your API key can access**, including built-in voices a
 
 ## 1. Get the executable
 
-In [GitHub Actions](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/actions/workflows/test.yml?query=branch%3Amain), open a successful **Test and package** run on `main`. Sign in to GitHub to download an artifact. Extract the ZIP and copy the executable into the folder containing your scene's `.mdf`.
+Download the ZIP for your platform from the [latest release](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/releases/latest). Extract it and copy the executable into the folder containing your scene's `.mdf`.
 
-| Platform | Artifact | Executable |
+| Platform | Download | Executable |
 | --- | --- | --- |
-| Windows x64 | `waffle-tts-windows-amd64` | `waffle-tts.exe` |
-| macOS, Apple silicon | `waffle-tts-darwin-arm64` | `waffle-tts` |
-| macOS, Intel | `waffle-tts-darwin-amd64` | `waffle-tts` |
-| Linux x64 / ARM64 | `waffle-tts-linux-amd64` / `waffle-tts-linux-arm64` | `waffle-tts` |
+| Windows x64 | [`waffle-tts-windows-amd64.zip`](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/releases/latest/download/waffle-tts-windows-amd64.zip) | `waffle-tts.exe` |
+| macOS, Apple silicon | [`waffle-tts-darwin-arm64.zip`](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/releases/latest/download/waffle-tts-darwin-arm64.zip) | `waffle-tts` |
+| macOS, Intel | [`waffle-tts-darwin-amd64.zip`](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/releases/latest/download/waffle-tts-darwin-amd64.zip) | `waffle-tts` |
+| Linux x64 / ARM64 | [`waffle-tts-linux-amd64.zip`](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/releases/latest/download/waffle-tts-linux-amd64.zip) / [`waffle-tts-linux-arm64.zip`](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/releases/latest/download/waffle-tts-linux-arm64.zip) | `waffle-tts` |
 
-You can also [download the source](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/archive/refs/heads/main.zip). With Go 1.23 or newer, run `go build -o waffle-tts.exe .` on Windows or `go build -o waffle-tts .` on macOS/Linux. The adapter uses the Go standard library. The artifacts are unsigned. If your system requires a trusted local build, use the source.
+You can also [download the source](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/archive/refs/heads/main.zip). With Go 1.23 or newer, run `go build -o waffle-tts.exe .` on Windows or `go build -o waffle-tts .` on macOS/Linux. The adapter uses the Go standard library. The downloads are unsigned. [SHA256SUMS](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/releases/latest/download/SHA256SUMS) lists their checksums. If your system requires a trusted local build, use the source.
 
 ## 2. Connect an existing scene
 

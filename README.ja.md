@@ -1,6 +1,6 @@
 # Aniwaffle TTS for MMDAgent-EX
 
-[English](README.md) · [実行ファイルを入手](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/actions/workflows/test.yml?query=branch%3Amain) · [API キーを取得](https://aniwaffle.com/app/keys) · [音声 ID について](https://aniwaffle.com/docs/voices) · [シーンで音声を切り替えて確認する](docs/live-test.md)
+[English](README.md) · [ダウンロード](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/releases/latest) · [API キーを取得](https://aniwaffle.com/app/keys) · [音声 ID について](https://aniwaffle.com/docs/voices) · [シーンで音声を切り替えて確認する](docs/live-test.md)
 
 既存の MMDAgent-EX 2.1 のキャラクターに Waffle Mono で話してもらうための音声合成モジュールです。初期設定を済ませたら、いつもの `.fst` で **音声名だけ** を変更します。
 
@@ -13,16 +13,16 @@
 
 ## 1. 実行ファイルを置く
 
-[GitHub Actions](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/actions/workflows/test.yml?query=branch%3Amain) で `main` の成功した **Test and package** を開きます。GitHub にログインし、ページ下部の **Artifacts** から使用環境に合った ZIP をダウンロードしてください。解凍して、実行ファイルをシーンの `.mdf` と同じフォルダに置きます。
+[最新リリース](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/releases/latest) から使用環境に合った ZIP をダウンロードします。解凍して、実行ファイルをシーンの `.mdf` と同じフォルダに置きます。
 
 | 環境 | ダウンロードするファイル | 実行ファイル |
 | --- | --- | --- |
-| Windows x64 | `waffle-tts-windows-amd64` | `waffle-tts.exe` |
-| macOS、Apple シリコン | `waffle-tts-darwin-arm64` | `waffle-tts` |
-| macOS、Intel | `waffle-tts-darwin-amd64` | `waffle-tts` |
-| Linux x64 / ARM64 | `waffle-tts-linux-amd64` / `waffle-tts-linux-arm64` | `waffle-tts` |
+| Windows x64 | [`waffle-tts-windows-amd64.zip`](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/releases/latest/download/waffle-tts-windows-amd64.zip) | `waffle-tts.exe` |
+| macOS、Apple シリコン | [`waffle-tts-darwin-arm64.zip`](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/releases/latest/download/waffle-tts-darwin-arm64.zip) | `waffle-tts` |
+| macOS、Intel | [`waffle-tts-darwin-amd64.zip`](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/releases/latest/download/waffle-tts-darwin-amd64.zip) | `waffle-tts` |
+| Linux x64 / ARM64 | [`waffle-tts-linux-amd64.zip`](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/releases/latest/download/waffle-tts-linux-amd64.zip) / [`waffle-tts-linux-arm64.zip`](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/releases/latest/download/waffle-tts-linux-arm64.zip) | `waffle-tts` |
 
-自分でビルドする場合は [ソース ZIP](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/archive/refs/heads/main.zip) を解凍します。Go 1.23 以降で、Windows は `go build -o waffle-tts.exe .`、macOS と Linux は `go build -o waffle-tts .` を実行してください。Go の標準ライブラリだけを使います。配布バイナリは未署名です。実行に制限がある場合はローカルでビルドできます。
+自分でビルドする場合は [ソース ZIP](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/archive/refs/heads/main.zip) を解凍します。Go 1.23 以降で、Windows は `go build -o waffle-tts.exe .`、macOS と Linux は `go build -o waffle-tts .` を実行してください。Go の標準ライブラリだけを使います。配布バイナリは未署名です。チェックサムは [SHA256SUMS](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/releases/latest/download/SHA256SUMS) にあります。実行に制限がある場合はローカルでビルドできます。
 
 ## 2. シーンに登録する
 
