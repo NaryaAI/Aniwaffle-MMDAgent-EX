@@ -1,6 +1,6 @@
 # Aniwaffle TTS for MMDAgent-EX
 
-[English](README.md) · [ダウンロード](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/releases/latest) · [API キーを取得](https://aniwaffle.com/app/keys) · [音声 ID について](https://aniwaffle.com/docs/voices) · [シーンで音声を切り替えて確認する](docs/live-test.md)
+[English](README.md) · [ダウンロード](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/releases/latest) · [API キーを取得](https://aniwaffle.com/app/keys?utm_source=github&utm_medium=referral&utm_campaign=integration-mmdagent-ex-ja) · [音声 ID について](https://aniwaffle.com/docs/voices?utm_source=github&utm_medium=referral&utm_campaign=integration-mmdagent-ex-ja) · [シーンで音声を切り替えて確認する](docs/live-test.md)
 
 既存の MMDAgent-EX 2.1 のキャラクターに Waffle Mono で話してもらうための音声合成モジュールです。初期設定を済ませたら、いつもの `.fst` で **音声名だけ** を変更します。
 
@@ -46,7 +46,7 @@ Plugin_AnyScript_Command=./waffle-tts
 
 ## 3. API キーを設定して音声を選ぶ
 
-シーンのフォルダで端末を開きます。使用する音声と同じワークスペースの [API キー](https://aniwaffle.com/app/keys) を用意してください。`ANIWAFFLE_API_KEY` をすでに設定している場合はキー入力を省略できます。
+シーンのフォルダで端末を開きます。使用する音声と同じワークスペースの [API キー](https://aniwaffle.com/app/keys?utm_source=github&utm_medium=referral&utm_campaign=integration-mmdagent-ex-ja) を用意してください。`ANIWAFFLE_API_KEY` をすでに設定している場合はキー入力を省略できます。
 
 **Windows PowerShell**
 
@@ -64,7 +64,7 @@ echo
 ./waffle-tts --list-voices
 ```
 
-`--list-voices` は [GET /v1/voices](https://aniwaffle.com/docs/api-voices) で取得した一覧を表示します。**左の列をそのままコピー**してください。右の列は表示名です。Studio で ID をコピーした場合は先頭に `waffle:` を付けます。別のワークスペースの ID や表示名だけでは再生できません。指定できない場合に別の音声へ自動で切り替わることはありません。
+`--list-voices` は [GET /v1/voices](https://aniwaffle.com/docs/api-voices?utm_source=github&utm_medium=referral&utm_campaign=integration-mmdagent-ex-ja) で取得した一覧を表示します。**左の列をそのままコピー**してください。右の列は表示名です。Studio で ID をコピーした場合は先頭に `waffle:` を付けます。別のワークスペースの ID や表示名だけでは再生できません。指定できない場合に別の音声へ自動で切り替わることはありません。
 
 ## 4. いつものシーンで話す
 
@@ -94,7 +94,7 @@ echo
 | 音が出ない・終了しない | 既定の音声出力、Plugin_Audio、SoX、手順 2 の設定を確認してください。 |
 | エラー | `WAFFLE_ERROR\|0\|理由` を処理してください。例は `missing_api_key`、`http_401`、`http_429`、`busy`、`timeout` です。失敗時には発話開始が届かない場合があります。 |
 
-公式の [AnyScript](https://mmdagent-ex.dev/docs/submodule/) が [音声合成メッセージ](https://mmdagent-ex.dev/docs/tts-test/) を受け渡します。`waffle:` で始まる音声名だけを処理し、[Aniwaffle API](https://aniwaffle.com/docs/openai-compatible) の `waffle:0.1-preview` に指定の ID を送ります。自動再試行はありません。セリフは 60 秒未満の単位に区切り、音声 ID やモデルの別名には空白、改行、縦棒を使わないでください。
+公式の [AnyScript](https://mmdagent-ex.dev/docs/submodule/) が [音声合成メッセージ](https://mmdagent-ex.dev/docs/tts-test/) を受け渡します。`waffle:` で始まる音声名だけを処理し、[Aniwaffle API](https://aniwaffle.com/docs/openai-compatible?utm_source=github&utm_medium=referral&utm_campaign=integration-mmdagent-ex-ja) の `waffle:0.1-preview` に指定の ID を送ります。自動再試行はありません。セリフは 60 秒未満の単位に区切り、音声 ID やモデルの別名には空白、改行、縦棒を使わないでください。
 
 返された WAV はそのまま一時ファイルに保存し、[SPEAK_START](https://mmdagent-ex.dev/docs/sound/) で本体に渡します。再生と口の動きは MMDAgent-EX が担当します。正常終了時に一時ファイルを削除します。調査時は AnyScript のコマンド末尾に ` --trace events.log` を付けます。ファイル名は未使用のものにしてください。本体のログには台詞や一時ファイルのパスが残る場合があります。
 

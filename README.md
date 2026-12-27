@@ -1,6 +1,6 @@
 # Aniwaffle TTS for MMDAgent-EX
 
-[日本語](README.ja.md) · [Download](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/releases/latest) · [Get an API key](https://aniwaffle.com/app/keys) · [Voice IDs](https://aniwaffle.com/docs/voices) · [Verify two voices in your scene](docs/live-test.md)
+[日本語](README.ja.md) · [Download](https://github.com/NaryaAI/Aniwaffle-MMDAgent-EX/releases/latest) · [Get an API key](https://aniwaffle.com/app/keys?utm_source=github&utm_medium=referral&utm_campaign=integration-mmdagent-ex-en) · [Voice IDs](https://aniwaffle.com/docs/voices?utm_source=github&utm_medium=referral&utm_campaign=integration-mmdagent-ex-en) · [Verify two voices in your scene](docs/live-test.md)
 
 Keep your character, scene and dialogue. After setup, switch to Waffle Mono by changing the **voice field** of a standard MMDAgent-EX `SYNTH_START` message.
 
@@ -46,7 +46,7 @@ If another script already uses that slot, use an unused numbered slot such as `P
 
 ## 3. Set the key and choose a voice
 
-Open a terminal in the scene directory. Keep it open for the next step. Use the [API key](https://aniwaffle.com/app/keys) from the workspace that owns the voice. Skip the key prompt command if `ANIWAFFLE_API_KEY` is already set.
+Open a terminal in the scene directory. Keep it open for the next step. Use the [API key](https://aniwaffle.com/app/keys?utm_source=github&utm_medium=referral&utm_campaign=integration-mmdagent-ex-en) from the workspace that owns the voice. Skip the key prompt command if `ANIWAFFLE_API_KEY` is already set.
 
 **Windows PowerShell**
 
@@ -64,7 +64,7 @@ echo
 ./waffle-tts --list-voices
 ```
 
-The command calls [GET /v1/voices](https://aniwaffle.com/docs/api-voices) and prints the **ready-to-paste voice field** followed by the display name. Copy the first column for the voice you want. You can also copy an ID in Studio and add the `waffle:` prefix yourself. A display name alone will not work. There is no built-in voice allowlist or fallback to a different speaker.
+The command calls [GET /v1/voices](https://aniwaffle.com/docs/api-voices?utm_source=github&utm_medium=referral&utm_campaign=integration-mmdagent-ex-en) and prints the **ready-to-paste voice field** followed by the display name. Copy the first column for the voice you want. You can also copy an ID in Studio and add the `waffle:` prefix yourself. A display name alone will not work. There is no built-in voice allowlist or fallback to a different speaker.
 
 ## 4. Run your scene
 
@@ -85,7 +85,7 @@ Focus the character window and use the scene's trigger. In the example, press **
 ## Integration contract
 
 - The official [AnyScript submodule](https://mmdagent-ex.dev/docs/submodule/) runs the executable and connects it to the [speech message queue](https://mmdagent-ex.dev/docs/tts-test/). It ignores voice fields without the `waffle:` prefix. Keep aliases and voice IDs free of spaces, newlines and `|`.
-- A matching message sends one [speech request](https://aniwaffle.com/docs/openai-compatible) with the selected ID and model `waffle:0.1-preview`. There are no automatic retries. The mono PCM WAV must be shorter than 60 seconds. Split longer dialogue at sentence boundaries.
+- A matching message sends one [speech request](https://aniwaffle.com/docs/openai-compatible?utm_source=github&utm_medium=referral&utm_campaign=integration-mmdagent-ex-en) with the selected ID and model `waffle:0.1-preview`. There are no automatic retries. The mono PCM WAV must be shorter than 60 seconds. Split longer dialogue at sentence boundaries.
 - The adapter passes the original WAV to [SPEAK_START](https://mmdagent-ex.dev/docs/sound/) through a temporary file. MMDAgent-EX owns playback and lip motion. On normal completion the file is removed after both playback and speech processing end. The adapter emits `SYNTH_EVENT_START|0` on the player's start event and `SYNTH_EVENT_STOP|0` after both stop events. Substitute your model alias for `0`.
 - `SYNTH_STOP|0` cancels the pending request or stops playback. It cannot undo a request already processed by the service. A new line for the same alias interrupts the previous one. The host has one speech player, so serialize different characters. Avoid overlapping other `SPEAK_START` calls or competing speech engines.
 - Handle `WAFFLE_ERROR|0|reason` in your scenario, especially if it waits for a start event. A failed request never starts playback. Examples include `missing_api_key`, `http_401`, `http_429`, `busy` and `timeout`.
